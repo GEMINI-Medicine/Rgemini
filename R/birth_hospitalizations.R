@@ -243,7 +243,7 @@ birth_hospitalizations <- function(dbcon,
     res$discharge_disposition %ni% c("72", "73", "74")
   )
 
-  ## flag if encounter is in list of genc_id with 
+  ## flag if encounter is in list of genc_id with
   ## z38 as m-type diagnosis
   comp_mrdx <- if (healthy_mrdx_flag == TRUE) {
     res$genc_id %in% z38_m_ids

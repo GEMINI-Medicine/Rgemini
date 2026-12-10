@@ -7,8 +7,11 @@
 birth_hospitalizations(
   dbcon,
   cohort,
-  include_er = FALSE,
-  healthy_birth = FALSE
+  admit_category_flag = TRUE,
+  diagnosis_flag = TRUE,
+  healthy_mrdx_flag = FALSE,
+  healthy_scu_flag = FALSE,
+  healthy_max_los = NA
 )
 }
 \arguments{
@@ -19,35 +22,76 @@ A database connection to any GEMINI database.}
 Table with all relevant encounters of interest, where each row corresponds
 to a single encounter. Must contain \code{genc_id}.}
 
-\item{include_er}{(\code{logical})\cr
-Whether to include diagnosis codes from the \code{erdiagnosis} table in addition
-to \code{ipdiagnosis} when identifying \code{"Z38"} codes.}
+\item{admit_category_flag}{(\code{logical})\cr
+If \code{TRUE}, birth hospitalizations include those with
+\code{admit_category == "N"}. Defaults to \code{TRUE}.}
 
-\item{healthy_birth}{(\code{logical})\cr
-Placeholder argument, currently unused. Reserved for a future
-\code{healthy_birth} flag}
+\item{diagnosis_flag}{(\code{logical})\cr
+If \code{TRUE}, birth hospitalizations include those with any
+\code{diagnosis_code} beginning with \code{"Z38"}. Defaults to \code{TRUE}.}
+
+\item{healthy_mrdx_flag}{(\code{logical})\cr
+If \code{TRUE}, healthy birth hospitalizations include those with
+\code{diagnosis_type} \code{"M"} and \code{diagnosis_code} beginning with \code{"Z38"}.
+Defaults to \code{FALSE}.}
+
+\item{healthy_scu_flag}{(\code{logical})\cr
+If \code{TRUE}, healthy birth hospitalizations exclude those with any SCU
+touchpoint, except for NICU Level 1 (\code{scu_unit_number == 51}). Defaults to
+\code{FALSE}.}
+
+\item{healthy_max_los}{(\code{integer})\cr
+If not empty, healthy birth hospitalizations include those with
+length-of-stay less than \code{healthy_max_los} (in days). Defaults to \code{NA}
+(no maximum length-of-stay applied).}
 }
 \value{
 (\code{data.table})\cr
 For each unique \code{genc_id} in the input \code{cohort}, returns the \code{genc_id} and
-a derived logical column \code{birth_hospitalization}:
+two derived logical columns:
+
+\code{birth_hospitalization}:
 \itemize{
-\item \code{TRUE}: at least one \code{"Z38"} diagnosis code found and
-\code{paeds_age_weeks = 0}.
-\item \code{FALSE}: at least one diagnosis code found, but the encounter does not
-meet both criteria above (no \code{"Z38"} code, or \code{paeds_age_weeks} not
-equal to 0).
-\item \code{NA}: no diagnosis codes found for the encounter in the table(s) queried,
-or \code{paeds_age_weeks} is missing (flag cannot be determined).
+\item \code{TRUE}: \code{paeds_age_weeks == 0} and \code{admit_category == "N"}
+(if \code{admit_category_flag == TRUE}) and a \code{"Z38"} diagnosis code found
+(if \code{diagnosis_flag == TRUE}).
+\item \code{FALSE}: at least one of the enabled criteria is not met.
+\item \code{NA}: a required value is missing and the flag cannot be determined
+(\code{paeds_age_weeks} missing, \code{admit_category} missing while
+\code{admit_category_flag == TRUE}, or no diagnosis codes found for the
+encounter while \code{diagnosis_flag == TRUE}).
+}
+
+\code{healthy_birth_hospitalization}:
+\itemize{
+\item \code{TRUE}: \code{birth_hospitalization == TRUE} and not in-hospital death
+(\code{discharge_disposition} not in \code{c("72", "73", "74")}), a \code{"Z38"}
+diagnosis code with \code{diagnosis_type == "M"} found (if
+\code{healthy_mrdx_flag == TRUE}), no SCU touchpoint other than
+\code{scu_unit_number == 51} (if \code{healthy_scu_flag == TRUE}), and
+length-of-stay less than \code{healthy_max_los} (if \code{healthy_max_los} is not
+empty).
+\item \code{FALSE}: at least one of the enabled criteria is not met.
+\item \code{NA}: \code{birth_hospitalization} is \code{NA}, or a required value is missing
+and the flag cannot be determined (\code{discharge_disposition} missing, or
+admission/discharge date-time missing while \code{healthy_max_los} is not
+empty).
 }
 }
 \description{
-Flag encounters corresponding to a birth hospitalization.
-An encounter is flagged \code{TRUE} if it has at least one diagnosis code
-starting with \code{"Z38"} in the \code{ipdiagnosis} table (or, if
-\code{include_er = TRUE}, either \code{ipdiagnosis} or
-\code{erdiagnosis} tables), and a paediatric age in
-weeks of 0 (\code{paeds_age_weeks = 0}) in the \code{admdad} table.
+Flag encounters corresponding to birth hospitalizations and, optionally,
+"healthy" birth hospitalizations.
+A birth hospitalization is an encounter with a paediatric age in weeks of 0
+(\code{paeds_age_weeks == 0}) and an admission category of \code{"N"}
+(\code{admit_category == "N"}) in the \code{admdad} table, and at least one
+diagnosis code starting with \code{"Z38"} in the \code{ipdiagnosis} table. The
+admission category and diagnosis checks can each be disabled via
+\code{admit_category_flag} and \code{diagnosis_flag}, respectively.
+A healthy birth hospitalization is a birth hospitalization that
+additionally meets all enabled "healthy" criteria: no in-hospital death
+(\code{discharge_disposition} not in \code{c("72", "73", "74")}), a \code{"Z38"}
+diagnosis code with \code{diagnosis_type == "M"} (if \code{healthy_mrdx_flag == TRUE}), no SCU touchpoint other than NICU Level 1 (\code{scu_unit_number == 51}) (if \code{healthy_scu_flag == TRUE}), and a length of stay of less than
+\code{healthy_max_los} days (if \code{healthy_max_los} is not empty).
 }
 \examples{
 \dontrun{
@@ -64,7 +108,9 @@ dbcon <- DBI::dbConnect(drv,
 # flag birth hospitalizations for a cohort of encounters
 birth_flags <- birth_hospitalizations(
   dbcon = dbcon, cohort = cohort,
-  include_er = TRUE
+  healthy_mrdx_flag = TRUE,
+  healthy_scu_flag = TRUE,
+  healthy_max_los = 3
 )
 }
 
