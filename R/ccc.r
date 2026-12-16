@@ -34,9 +34,9 @@
 #' This argument is only applicable when `lookback_window = TRUE`.
 #'
 #' #' #' @param incl_subcategories (`logical`)
-#' Whether the result output should include columns providing the 
-#' CCC subcategory. Set to `FALSE` as default. 
-#' 
+#' Whether the result output should include columns providing the
+#' CCC subcategory. Set to `FALSE` as default.
+#'
 #' @returns `data.table`
 #' A `data.table` with the same number of rows as `cohort`, with
 #' `genc_id` and a logical column for each CCC category:
