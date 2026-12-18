@@ -303,8 +303,8 @@ ccc <- function(dbcon,
     }
 
     # only retain non empty patient_id_hashed
-    valid_ids <- unique(complete_data[patient_id_hashed != "", .(patient_id_hashed)])
-
+        # only retain non empty patient_id_hashed
+    valid_ids <- unique(complete_data[!patient_id_hashed %in% c("", NA), .(patient_id_hashed)])
     # write temp table with valid cohort patient_id_hashed
     temp_table(dbcon, valid_ids)
 
@@ -333,8 +333,17 @@ ccc <- function(dbcon,
       complete_data[, .(genc_id, patient_id_hashed, discharge_date_time)],
       lookback_encounters,
       by = "patient_id_hashed",
+      all.x = TRUE,
       allow.cartesian = TRUE
     )
+    # assign genc_ids to encounters missing hist genc_id due to no valid patient_id_hashed
+    lookback_encounters[
+      is.na(historical_genc_id),
+      `:=`(
+        historical_genc_id = genc_id,
+        hist_discharge_date_time = discharge_date_time
+      )
+    ]
 
     # calculate lookback window limit and retain eligible historical encounters
     lookback_encounters[
@@ -342,7 +351,7 @@ ccc <- function(dbcon,
       lookback_limit := discharge_date_time -
         lubridate::days(lookback_window_timeline)
     ]
-
+    
     # lookback encounters should be within the lookback limit and not past the original encounter discharge date
     lookback_encounters <- lookback_encounters[
       hist_discharge_date_time >= lookback_limit &
