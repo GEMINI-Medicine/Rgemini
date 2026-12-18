@@ -303,7 +303,7 @@ ccc <- function(dbcon,
     }
 
     # only retain non empty patient_id_hashed
-        # only retain non empty patient_id_hashed
+    # only retain non empty patient_id_hashed
     valid_ids <- unique(complete_data[!patient_id_hashed %in% c("", NA), .(patient_id_hashed)])
     # write temp table with valid cohort patient_id_hashed
     temp_table(dbcon, valid_ids)
@@ -351,7 +351,7 @@ ccc <- function(dbcon,
       lookback_limit := discharge_date_time -
         lubridate::days(lookback_window_timeline)
     ]
-    
+
     # lookback encounters should be within the lookback limit and not past the original encounter discharge date
     lookback_encounters <- lookback_encounters[
       hist_discharge_date_time >= lookback_limit &
