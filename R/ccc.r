@@ -521,4 +521,3 @@ ccc <- function(dbcon,
   ccc_wide[genc_id %in% incomplete_data_ids, (output_cols) := NA]
   return(ccc_wide)
 }
-
