@@ -1,9 +1,9 @@
-# this connects to the public dummy DB every Thursday 12am UTC, to keep the connection alive
+# this connects to the public dummy DB every day at 12am UTC, to keep the connection alive
 name: Weekly dummy DB connect
 
 on:
   schedule:
-    - cron: '0 0 * * 4' # Thursday 12am UTC
+    - cron: '0 0 * * *' # Runs every day at midnight UTC
   workflow_dispatch:
 
 jobs:
@@ -35,7 +35,8 @@ jobs:
             sslmode  = "require"
           )
 
-          print(dbGetQuery(con, "SELECT 1;"))
+          result <- dbGetQuery(con, "SELECT * FROM admdad ORDER BY RANDOM() LIMIT 50;")
+          print(result)
 
           dbDisconnect(con)
           EOF
