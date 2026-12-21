@@ -211,7 +211,9 @@ ccc <- function(dbcon,
          where t.genc_id = a.genc_id
        )"
     )))
+     
 
+     
     # merge admdad_info to the cohort, replacing user supplied columns if there is overlap
     overlap <- setdiff(intersect(names(cohort), names(admdad_info)), "genc_id")
     if (length(overlap)) cohort <- cohort[, !overlap, with = FALSE]
@@ -303,8 +305,12 @@ ccc <- function(dbcon,
     }
 
     # only retain non empty patient_id_hashed
-    # only retain non empty patient_id_hashed
     valid_ids <- unique(complete_data[!patient_id_hashed %in% c("", NA), .(patient_id_hashed)])
+    
+    # drop previous temp table
+  if (DBI::dbExistsTable(dbcon, "rgemini_temp_table")) {
+  DBI::dbRemoveTable(dbcon, "rgemini_temp_table")
+}
     # write temp table with valid cohort patient_id_hashed
     temp_table(dbcon, valid_ids)
 
@@ -344,6 +350,7 @@ ccc <- function(dbcon,
         hist_discharge_date_time = discharge_date_time
       )
     ]
+
 
     # calculate lookback window limit and retain eligible historical encounters
     lookback_encounters[
@@ -399,6 +406,7 @@ ccc <- function(dbcon,
       )
     ))
 
+
     # match lookback codes back to original cohort encounters
     ipdiagnosis <- merge(
       lookback_encounters[, .(genc_id, historical_genc_id)],
@@ -407,12 +415,15 @@ ccc <- function(dbcon,
       allow.cartesian = TRUE
     )
 
+
     ipintervention <- merge(
       lookback_encounters[, .(genc_id, historical_genc_id)],
       ipintervention,
       by = "historical_genc_id",
       allow.cartesian = TRUE
     )
+
+
   } else { # if lookback is FALSE
     # write temp table with cohort genc_ids
     temp_table(dbcon, cohort[, .(genc_id)])
