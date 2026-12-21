@@ -461,10 +461,10 @@ ccc <- function(dbcon,
     ccc_wide[, (ccc_levels) := FALSE]
     ccc_wide[, (sub_cols) := NA_character_]
 
-# Set encounters with incomplete lookback data to NA
-  output_cols <- setdiff(names(ccc_wide), "genc_id")
-  ccc_wide[genc_id %in% incomplete_data_ids, (output_cols) := NA]
-  
+    # Set encounters with incomplete lookback data to NA
+    output_cols <- setdiff(names(ccc_wide), "genc_id")
+    ccc_wide[genc_id %in% incomplete_data_ids, (output_cols) := NA]
+
     setcolorder(
       ccc_wide,
       c("genc_id", "n_ccc_codes", ccc_levels, sub_cols)
