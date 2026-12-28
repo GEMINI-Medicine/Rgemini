@@ -7,6 +7,10 @@ on:
     branches: [main, develop]
 
 jobs:
+  power-on-db:
+    uses: ./.github/workflows/power-on-db.yml
+    secrets: inherit
+    
   test-rgemini-with-python:
     name: Test Rgemini with Python/rpy2
     runs-on: ubuntu-latest
