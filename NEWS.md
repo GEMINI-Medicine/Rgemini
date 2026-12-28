@@ -6,8 +6,8 @@
 
 **Miscellaneous**:
 
-* Remove Jira workflow (Jira board deprecated)
-* Remove dummy DB connect workflow: Instead, dummy DB is powered on during standard workflow
+* Removed Jira workflow
+* Removed weekly dummy DB connect workflow: Instead, dummy DB is powered on as needed prior to workflow runs
 
 # Rgemini `3.0.0`
 
