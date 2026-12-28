@@ -9,7 +9,22 @@ on:
 name: R-CMD-check
 
 jobs:
+  power-on-db:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Power on if needed
+        env:
+          AIVEN_AUTH_TOKEN: ${{ secrets.AIVEN_TOKEN }}
+        run: |
+          if [ -z "$AIVEN_AUTH_TOKEN" ]; then
+            echo "No Aiven token available, skipping power-on"
+            exit 0
+          fi
+          pipx install aiven-client
+          avn service update gemini --project db-dummy --power-on
+          avn service wait gemini --project db-dummy
   R-CMD-check:
+    needs: power-on-db
     runs-on: ${{ matrix.config.os }}
 
     name: ${{ matrix.config.os }}
@@ -29,7 +44,7 @@ jobs:
       _R_CHECK_CRAN_INCOMING_REMOTE_: false
 
     steps:
-      - uses: actions/checkout@v2
+      - uses: actions/checkout@v4
 
       - uses: r-lib/actions/setup-pandoc@v2
 
