@@ -1,0 +1,31 @@
+name: Power on DB
+
+on:
+  workflow_call:
+  workflow_dispatch:
+
+jobs:
+  power-on-db:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Power on Aiven dummy DB if needed
+        env:
+          AIVEN_AUTH_TOKEN: ${{ secrets.AIVEN_TOKEN }}
+        run: |
+          if [ -z "$AIVEN_AUTH_TOKEN" ]; then
+            echo "No Aiven token available, skipping power-on"
+            exit 0
+          fi
+          pipx install aiven-client
+          state=$(avn service get gemini --project db-dummy --json | jq -r '.state')
+          echo "Service state: $state"
+          if [ "$state" = "POWEROFF" ]; then
+            avn service update gemini --project db-dummy --power-on
+          fi
+          avn service wait gemini --project db-dummy
+          for i in $(seq 1 30); do
+            pg_isready -h gemini-db-dummy.j.aivencloud.com -p 10571 && exit 0
+            sleep 10
+          done
+          echo "Database still not reachable"
+          exit 1
