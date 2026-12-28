@@ -4,6 +4,11 @@
 
 * Small bug fix in `n_imaging` to work for cohorts where a modality is unavailable
 
+**Miscellaneous**:
+
+* Remove Jira workflow (Jira board deprecated)
+* Remove dummy DB connect workflow: Instead, dummy DB is powered on during standard workflow
+
 # Rgemini `3.0.0`
 
 **Enhancements for `drm_cleandb_v5`/`gemini_h4h_template_v6`**
