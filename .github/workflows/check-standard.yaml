@@ -10,7 +10,7 @@ name: R-CMD-check
 
 jobs:
   power-on-db:
-    uses: ./.github/workflows/power-on-db.yml
+    uses: ./.github/workflows/power-on-db.yaml
     secrets: inherit
   
   R-CMD-check:
