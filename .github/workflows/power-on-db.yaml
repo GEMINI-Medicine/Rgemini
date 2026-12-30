@@ -3,6 +3,8 @@ name: Power on DB
 on:
   workflow_call:
   workflow_dispatch:
+  push:
+    branches: [develop]
 
 jobs:
   power-on-db:
