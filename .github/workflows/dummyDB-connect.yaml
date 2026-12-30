@@ -17,8 +17,10 @@ jobs:
 
       - name: Install packages
         run: |
-          Rscript -e 'install.packages(c("DBI","RPostgres"), repos="https://cloud.r-project.org")'
-
+          sudo apt-get update
+          sudo apt-get install -y libpq-dev
+          Rscript -e 'install.packages(c("DBI","RPostgres")); library(RPostgres)'
+          
       - name: Connect to dummy DB
         run: |
           Rscript - <<'EOF'
