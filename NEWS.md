@@ -1,5 +1,9 @@
 # `develop`
 
+**New functions**
+
+* Added `ccc()`function which identifies complex chronic comorbidities (CCCs) for paediatric encounters
+
 **Bug fixes**
 
 * Small bug fix in `n_imaging` to work for cohorts where a modality is unavailable
