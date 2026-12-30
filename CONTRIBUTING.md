@@ -155,8 +155,10 @@ should run the following final checks before approval:
 
 5.  Update the version number in the `NEWS.md` and `DESCRIPTION` files.
 
-6.  Running `devtools::document()` and `rcmdcheck::rcmdcheck()` is
-    optional since this is already done as part of the CI/CD workflow.
+6.  Running `devtools::document()` and
+    [`rcmdcheck::rcmdcheck()`](http://r-lib.github.io/rcmdcheck/reference/rcmdcheck.md)
+    is optional since this is already done as part of the CI/CD
+    workflow.
 
 7.  If everything looks good, approve the pull request and merge
     `develop` into `main` (without squashing commits).
