@@ -8,7 +8,7 @@ on:
 
 jobs:
   power-on-db:
-    uses: ./.github/workflows/power-on-db.yml
+    uses: ./.github/workflows/power-on-db.yaml
     secrets: inherit
     
   test-rgemini-with-python:
