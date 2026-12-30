@@ -9,6 +9,7 @@
 * Removed Jira workflow
 * Removed weekly dummy DB connect workflow: Instead, dummy DB is powered on as needed prior to workflow runs
 
+
 # Rgemini `3.0.0`
 
 **Enhancements for `drm_cleandb_v5`/`gemini_h4h_template_v6`**
